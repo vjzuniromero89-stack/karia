@@ -318,13 +318,19 @@ export function OrdersPage({user,Header,onSignIn,info={}}){
 
 /* ───────────────────────── CONTACT + ABOUT ───────────────────────── */
 // `info` is the "storefront" setting edited in Admin → Settings; nothing is shown until it is filled in.
+// Social links: each setting is a user name (with or without @) or a full http(s) link. Returns [label, text, url].
+// KARIA's own accounts are used until Admin saves a value; a saved empty value hides that network.
+export const SOCIAL_DEFAULTS={instagram:"kariashopus",tiktok:"kariashopus",etsy:"kariashopus"};
+const SOCIALS=[["instagram","Instagram","https://instagram.com/"],["tiktok","TikTok","https://www.tiktok.com/@"],["facebook","Facebook","https://facebook.com/"],["etsy","Etsy","https://www.etsy.com/shop/"]];
+export const socialLinks=(info={})=>SOCIALS.flatMap(([k,label,base])=>{const v=String(info?.[k]??SOCIAL_DEFAULTS[k]??"").trim().replace(/^@/,"");if(!v)return [];
+ return /^https?:\/\//i.test(v)?[[label,v.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,""),v]]:[[label,k==="etsy"?v:"@"+v,base+encodeURIComponent(v)]]});
 export function ContactPage({Header,info={},theme}){
  const [state,setState]=useState("");
- const wa=String(info.whatsapp||"").replace(/[^0-9]/g,""),ig=String(info.instagram||"").replace(/^@/,"").trim();
+ const wa=String(info.whatsapp||"").replace(/[^0-9]/g,""),socials=socialLinks(info);
  const submit=async e=>{e.preventDefault();const form=e.currentTarget,f=Object.fromEntries(new FormData(form));if(!supabase){setState("error");return}setState("busy");const {error}=await supabase.from("contact_messages").insert({name:String(f.name).trim(),email:String(f.email).trim().toLowerCase(),message:String(f.message).trim()});if(error){setState("error");return}form.reset();setState("ok")};
  if(theme==="noir"){
   const tiles=[info.contact_email&&["Email",info.contact_email,`mailto:${info.contact_email}`],["Orders","Track your order","/orders"],["Shipping","Rates & delivery","/shipping"],["Returns","Returns & refunds","/returns"],
-   wa&&["WhatsApp",info.whatsapp,`https://wa.me/${wa}`,1],ig&&["Instagram",`@${ig}`,`https://instagram.com/${ig}`,1]].filter(Boolean);
+   wa&&["WhatsApp",info.whatsapp,`https://wa.me/${wa}`,1],...socials.map(s=>[...s,1])].filter(Boolean);
   return <div className="catalogPage">{Header}<main className="bqMain"><BqHero eyebrow="Contact" title="We'd love to hear from you" lead="Questions about an order, a bag or anything else — write to us and we will answer as soon as we can."/>
    <div className="bqCt"><form className="bqBox" onSubmit={submit}><h2>Send a message</h2><label>Name<input name="name" required maxLength={120}/></label><label>Email<input name="email" type="email" required maxLength={200}/></label><label>Message<textarea name="message" rows={6} required maxLength={4000}/></label>
      {state==="ok"&&<p className="checkoutCouponSuccess">Thank you — your message was sent.</p>}{state==="error"&&<p className="checkoutError">We could not send your message right now. Please try again later.</p>}
@@ -341,7 +347,7 @@ export function ContactPage({Header,info={},theme}){
    <aside className="contactInfo"><small>OTHER WAYS TO REACH US</small>
     {info.contact_email&&<div><span>EMAIL</span><a href={`mailto:${info.contact_email}`}>{info.contact_email}</a></div>}
     {wa&&<div><span>WHATSAPP</span><a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">{info.whatsapp}</a></div>}
-    {ig&&<div><span>INSTAGRAM</span><a href={`https://instagram.com/${ig}`} target="_blank" rel="noreferrer">@{ig}</a></div>}
+    {socials.map(([l,t,u])=><div key={l}><span>{l.toUpperCase()}</span><a href={u} target="_blank" rel="noreferrer">{t}</a></div>)}
     <div><span>YOUR ORDERS</span><a href="/orders">Check status and tracking</a></div>
     <div><span>SHIPPING</span><a href="/shipping">Rates and delivery</a></div>
     <div><span>RETURNS</span><a href="/returns">Returns & refunds</a></div>
@@ -379,9 +385,10 @@ function Newsletter(){
  const submit=async e=>{e.preventDefault();const form=e.currentTarget,email=String(new FormData(form).get("email")||"").trim().toLowerCase();if(!email)return;if(!supabase){setState("error");return}setState("busy");const {error}=await supabase.from("newsletter_subscribers").insert({email});if(error&&error.code!=="23505"){setState("error");return}form.reset();setState("ok")};
  return <div className="newsletter"><small>JOIN THE KARIA LETTER</small><p className="newsletterLead">New bags and restocks, by email.</p><form onSubmit={submit}><input name="email" type="email" placeholder="Your email address" aria-label="Your email address" required/><button aria-label="Subscribe" disabled={state==="busy"}>→</button></form>{state==="ok"&&<p className="newsletterNote">Thank you — you are on the list.</p>}{state==="error"&&<p className="newsletterNote">We could not save your email right now. Please try again later.</p>}</div>
 }
-export function Footer({canAdmin,openAdmin}){
+export function Footer({canAdmin,openAdmin,info}){
  // three link columns: Shop, Help, Legal (LEGAL = Shipping, Returns, Privacy, Terms)
- return <footer><div><div className="logo">KARIA</div><p>Handmade crochet bags.<br/>Karia Shop LLC.</p></div><div className="footCols">
+ const socials=socialLinks(info);
+ return <footer><div><div className="logo">KARIA</div><p>Handmade crochet bags.<br/>Karia Shop LLC.</p>{socials.length>0&&<p className="footSocial" role="group" aria-label="Follow KARIA">{socials.map(([l,,u])=><a key={l} href={u} target="_blank" rel="noreferrer">{l}</a>)}</p>}</div><div className="footCols">
   <div className="footLinks" role="group" aria-label="Shop"><b className="footHead">Shop</b><a href="/shop">Shop all</a>{CUSTOMIZE_ON&&<a href="/customize">Customize</a>}<a href="/reviews">Reviews</a><a href="/about">About</a></div>
   <div className="footLinks" role="group" aria-label="Help"><b className="footHead">Help</b>{LEGAL.slice(0,2).map(([t,h])=><a key={h} href={h}>{t}</a>)}<a href="/contact">Contact</a><a href="/orders">My orders</a></div>
   <div className="footLinks footLegal" role="group" aria-label="Legal"><b className="footHead">Legal</b>{LEGAL.slice(2).map(([t,h])=><a key={h} href={h}>{t}</a>)}</div>
