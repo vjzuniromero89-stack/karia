@@ -30,7 +30,7 @@ function pages(info){
    ['What we collect',<ul><li>Your name, email and shipping address when you create an account or place an order.</li><li>Your order history.</li><li>Messages you send through the contact form.</li><li>Your email if you join our newsletter.</li></ul>],
    ['Why we use it',<p>To process and ship your orders, answer your messages, show you your orders, send the newsletter you asked for, and keep the store secure. We do not sell your personal data.</p>],
    ['Payments',<p>Payments are processed by Stripe. Your full card number goes directly to Stripe; KARIA never sees or stores it.</p>],
-   ['Service providers',<p>We use Stripe (payments), Supabase (accounts and order data) and Vercel (website hosting). They handle data only to provide their service to us.</p>],
+   ['Service providers',<p>We use Stripe (payments), Supabase (accounts and order data) and Cloudflare (website hosting). They handle data only to provide their service to us.</p>],
    ['Cookies and local storage',<p>We use your browser's storage only to remember your bag and keep you signed in. We do not use advertising cookies.</p>],
    ['Your rights',<p>You can ask us what personal data we have about you, ask us to correct or delete it, and unsubscribe from the newsletter at any time. California residents have these rights under the CCPA, including the right not to be treated differently for using them. To make a request, contact us {contact}. We may need to keep some order records when the law requires it.</p>],
    ['Children',<p>Our store is not directed to children under 13, and we do not knowingly collect their data.</p>],
