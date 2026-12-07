@@ -320,10 +320,10 @@ export function OrdersPage({user,Header,onSignIn,info={}}){
 // `info` is the "storefront" setting edited in Admin → Settings; nothing is shown until it is filled in.
 // Social links: each setting is a user name (with or without @) or a full http(s) link. Returns [label, text, url].
 // KARIA's own accounts are used until Admin saves a value; a saved empty value hides that network.
-export const SOCIAL_DEFAULTS={instagram:"kariashopus",tiktok:"kariashopus",etsy:"kariashopus"};
+export const SOCIAL_DEFAULTS={instagram:"kariashopus",tiktok:"kariashopus",facebook:"https://www.facebook.com/profile.php?id=61596931847926",etsy:"kariashopus"};
 const SOCIALS=[["instagram","Instagram","https://instagram.com/"],["tiktok","TikTok","https://www.tiktok.com/@"],["facebook","Facebook","https://facebook.com/"],["etsy","Etsy","https://www.etsy.com/shop/"]];
 export const socialLinks=(info={})=>SOCIALS.flatMap(([k,label,base])=>{const v=String(info?.[k]??SOCIAL_DEFAULTS[k]??"").trim().replace(/^@/,"");if(!v)return [];
- return /^https?:\/\//i.test(v)?[[label,v.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,""),v]]:[[label,k==="etsy"?v:"@"+v,base+encodeURIComponent(v)]]});
+ return /^https?:\/\//i.test(v)?[[label,"KARIA",v]]:[[label,k==="etsy"?v:"@"+v,base+encodeURIComponent(v)]]});
 export function ContactPage({Header,info={},theme}){
  const [state,setState]=useState("");
  const wa=String(info.whatsapp||"").replace(/[^0-9]/g,""),socials=socialLinks(info);
